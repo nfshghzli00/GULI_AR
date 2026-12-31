@@ -162,15 +162,16 @@ AFRAME.registerComponent('guli-game',{
    const a=this.balls[i],b=this.balls[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R)continue;if(d<1e-7){dx=1;dy=0;d=1e-7}const nx=dx/d,ny=dy/d,over=(2*R-d)/2;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;
    const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-rel*.91;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(Math.abs(rel)>.035){if(a.shooter||b.shooter){this.shotHits.add(a.shooter?b:a)}else if(this.shotHits.has(a)||this.shotHits.has(b)){this.shotHits.add(a);this.shotHits.add(b)}}}
   }
-  for(const b of this.balls){if(!b.shooter&&!b.out&&Math.hypot(b.x-CENTER.x,b.y-CENTER.y)>RING+R*.5){b.out=true;this.outCount++;this.updateHud()}this.sync(b)}
+  let outside=0;for(const b of this.balls){b.out=!b.shooter&&Math.hypot(b.x-CENTER.x,b.y-CENTER.y)-R>RING+.008;if(b.out)outside++;this.sync(b)}
+  if(outside!==this.outCount){this.outCount=outside;this.updateHud()}
  },
  tick(t,delta){
   if(!this.detected||!this.shotActive||!$('info').hidden)return;const dt=Math.min(delta/1000,.05);if(!Number.isFinite(dt))return;this.shotTime+=dt;for(let i=0;i<5;i++)this.step(dt/5);
   if(this.shotTime>5||this.balls.every(b=>Math.hypot(b.vx,b.vy)<.025)){
    this.shotActive=false;this.hitTotal+=this.shotHits.size;for(const b of this.balls)b.vx=b.vy=0;
    this.shooter.x=SHOOT.x;this.shooter.y=SHOOT.y;this.sync(this.shooter);this.updateHud();
-   $('hint').textContent=this.shotHits.size?'Kena '+this.shotHits.size+' guli! Cuba lagi.':'Tersasar! Cuba sasarkan guli lain.';
-   if(this.shotHits.size>0){$('resultCount').textContent=this.shotHits.size;$('result').hidden=false}
+   $('hint').textContent=this.outCount>0?this.outCount+' guli keluar daripada bulatan!':this.shotHits.size?'Guli terkena tetapi belum keluar. Cuba lagi.':'Tersasar! Cuba sasarkan guli lain.';
+   if(this.outCount>0){$('resultCount').textContent=this.outCount;$('result').hidden=false}
   }
  }
 });
