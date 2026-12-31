@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
 *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#131d19;font-family:system-ui,sans-serif;color:#fff}
-a-scene,canvas{touch-action:none} #hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(#112017dd,transparent);pointer-events:none}
+body{position:relative;isolation:isolate} body > video{z-index:0!important;pointer-events:none} a-scene{position:absolute!important;inset:0;z-index:1;background:transparent!important} a-scene,canvas{touch-action:none} #hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(#112017dd,transparent);pointer-events:none}
 h1{font-size:24px;margin:0;letter-spacing:.04em} #status{font-size:13px;color:#f6e9be;margin-top:5px} #stats{display:flex;gap:10px;margin-top:10px;font-size:13px} #stats span{background:#142d23d9;border:1px solid #fff3;border-radius:20px;padding:7px 12px}
 #bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;text-align:center;padding:16px 16px max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#101d17e8);pointer-events:none} #hint{font-size:14px;margin:0 0 12px;line-height:1.45}
 button{font:inherit;font-weight:750;cursor:pointer;border:0;border-radius:12px;padding:12px 17px;background:#f9dc85;color:#203626;pointer-events:auto} button.secondary{background:#314c3d;color:white;border:1px solid #ffffff50}
@@ -111,12 +111,12 @@ AFRAME.registerComponent('guli-game',{
 });
 window.addEventListener('DOMContentLoaded',()=>{
  const scene=document.querySelector('a-scene');
- const fail=msg=>{$('start').hidden=false;$('error').hidden=false;$('error').textContent=msg;$('startBtn').disabled=false;$('scan').hidden=true};
+ const fail=msg=>{$('start').hidden=false;$('error').hidden=false;$('error').textContent=msg;$('startBtn').disabled=false;$('startBtn').textContent='CUBA LAGI';$('scan').hidden=true};
  if(!scene)return;
- scene.addEventListener('arReady',()=>{$('start').hidden=true;$('scan').hidden=false;$('status').textContent='Kamera aktif — imbas kad Guli'});
- scene.addEventListener('arError',()=>fail('AR tidak dapat dimulakan. Semak akses kamera dan fail targets.mind.'));
+ scene.addEventListener('arReady',()=>{$('startBtn').textContent='MULA AR';$('start').hidden=true;$('scan').hidden=false;$('status').textContent='Kamera aktif — imbas kad Guli'});
+ scene.addEventListener('arError',()=>fail('AR tidak dapat dimulakan. Benarkan akses kamera dalam Chrome atau Safari dan muat semula laman.'));
  $('startBtn').onclick=async()=>{
-  $('startBtn').disabled=true;$('error').hidden=true;
+  $('startBtn').disabled=true;$('startBtn').textContent='MEMBUKA KAMERA…';$('error').hidden=true;
   try{
    if(!window.isSecureContext)throw Error('Buka laman ini melalui HTTPS (GitHub Pages), bukan fail tempatan.');
    const r=await fetch('./targets.mind',{method:'GET',cache:'no-store'});if(!r.ok)throw Error('Fail targets.mind belum dimasukkan ke dalam folder yang sama.');
@@ -126,7 +126,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  };
 });
 </script>
-<a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
  <a-entity light="type: ambient; intensity: 1.3"></a-entity>
  <a-entity light="type: directional; intensity: 2.1" position="-1 2 3"></a-entity>
  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
