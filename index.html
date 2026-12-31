@@ -1,794 +1,136 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GULI AR - Pastel V4</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guli AR | Permainan Tradisional</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #F5CADF;
-  font-family: system-ui, sans-serif;
-  color: #59465E;
-  touch-action: none;
-}
-
-#camera {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-#game {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-#hud {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 20px 15px;
-  background: linear-gradient(#F5CADFEE, transparent);
-  pointer-events: none;
-}
-
-h1 {
-  margin: 0;
-  color: #B65B89;
-  font-size: 28px;
-}
-
-#stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-#stats span {
-  background: #BFE3F7;
-  color: #46577B;
-  padding: 9px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-#bottom {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 20px;
-  text-align: center;
-  background: linear-gradient(transparent, #F5CADFEE);
-  pointer-events: none;
-}
-
-button {
-  border: none;
-  border-radius: 15px;
-  padding: 14px 20px;
-  font-size: 15px;
-  font-weight: bold;
-  color: #59465E;
-  background: #FFF0AF;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.blue {
-  background: #BFE3F7;
-}
-
-.pink {
-  background: #F5CADF;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: #F5CADFEE;
-}
-
-.panel {
-  width: min(100%, 390px);
-  background: #FFF8DC;
-  border-radius: 28px;
-  padding: 28px;
-  text-align: center;
-  box-shadow: 0 12px 40px #B65B8933;
-}
-
-.panel h2 {
-  color: #B65B89;
-  font-size: 36px;
-  margin: 15px 0;
-}
-
-.panel p {
-  line-height: 1.6;
-}
-
-.panel button {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.tag {
-  font-size: 11px;
-  letter-spacing: 2px;
-  font-weight: bold;
-}
-
-.resultBox {
-  background: #FFF0AF;
-  border-radius: 20px;
-  padding: 20px;
-  margin: 20px 0;
-}
-
-#resultNumber {
-  font-size: 38px;
-  font-weight: bold;
-  color: #46577B;
-}
-
-#preview {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 15px;
-}
-
-.marble {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  box-shadow: inset -5px -5px 10px #0002;
-}
-
-[hidden] {
-  display: none !important;
-}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#131d19;font-family:system-ui,sans-serif;color:#fff}
+a-scene,canvas{touch-action:none} #hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(#112017dd,transparent);pointer-events:none}
+h1{font-size:24px;margin:0;letter-spacing:.04em} #status{font-size:13px;color:#f6e9be;margin-top:5px} #stats{display:flex;gap:10px;margin-top:10px;font-size:13px} #stats span{background:#142d23d9;border:1px solid #fff3;border-radius:20px;padding:7px 12px}
+#bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;text-align:center;padding:16px 16px max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#101d17e8);pointer-events:none} #hint{font-size:14px;margin:0 0 12px;line-height:1.45}
+button{font:inherit;font-weight:750;cursor:pointer;border:0;border-radius:12px;padding:12px 17px;background:#f9dc85;color:#203626;pointer-events:auto} button.secondary{background:#314c3d;color:white;border:1px solid #ffffff50}
+#info,#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:#0d201ad9;backdrop-filter:blur(6px)} [hidden]{display:none!important}
+.panel{width:min(100%,390px);border-radius:22px;background:#f3e6bc;color:#293b28;padding:26px;box-shadow:0 12px 55px #0005}.panel h2{font-size:34px;line-height:1.05;margin:5px 0 15px}.panel p{line-height:1.5}.panel .tag{font-size:11px;font-weight:800;letter-spacing:.14em}.panel button{width:100%;background:#294b35;color:white;margin-top:9px}.panel button.secondary{background:transparent;color:#294b35;border:1px solid #294b35}
+#scan{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}.frame{width:70%;max-width:380px;aspect-ratio:1.25;border:2px dashed #f9dc85b8;border-radius:22px;display:grid;place-items:center;color:#fff;text-shadow:0 2px 5px #000;font-size:13px;font-weight:700}
 </style>
 </head>
-
 <body>
-
-<video id="camera" autoplay muted playsinline></video>
-<canvas id="game"></canvas>
-
-<div id="hud" hidden>
-  <h1>GULI AR</h1>
-  <div id="stats">
-    <span>Balingan: <b id="shots">0</b></span>
-    <span>Keluar: <b id="score">0</b></span>
-  </div>
-</div>
-
-<div id="bottom" hidden>
-  <p id="hint">Halakan kamera ke lantai.</p>
-
-  <button id="placeBtn" class="blue">
-    LETAK DI SINI
-  </button>
-
-  <button id="randomBtn" hidden>
-    RANDOM
-  </button>
-
-  <button id="infoBtn" class="blue" hidden>
-    INFO
-  </button>
-
-  <button id="finishBtn" class="pink" hidden>
-    TAMAT
-  </button>
-</div>
-
-<div id="start" class="overlay">
-  <div class="panel">
-
-    <div class="tag">
-      PERMAINAN TRADISIONAL · V4
-    </div>
-
-    <h2>GULI AR</h2>
-
-    <div id="preview">
-      <div class="marble" style="background:radial-gradient(circle at 30% 25%,white,#EF9AC3 45%,#C86E9D)"></div>
-      <div class="marble" style="background:radial-gradient(circle at 30% 25%,white,#ABD9F6 45%,#659AC9)"></div>
-      <div class="marble" style="background:radial-gradient(circle at 30% 25%,white,#F8D77F 45%,#D7AC45)"></div>
-    </div>
-
-    <p>
-      Halakan kamera ke lantai.
-      Letakkan kawasan permainan dan
-      tolak guli merah ke hadapan
-      untuk mengeluarkan guli daripada bulatan.
-    </p>
-
-    <button id="startBtn" class="blue">
-      MULA AR
-    </button>
-
-    <p id="cameraError"></p>
-
-  </div>
-</div>
-
-<div id="info" class="overlay" hidden>
-  <div class="panel">
-    <div class="tag">PERMAINAN TRADISIONAL</div>
-
-    <h2>Kenali Guli</h2>
-
-    <p>
-      Guli ialah permainan tradisional yang
-      menggunakan bola kecil, biasanya
-      diperbuat daripada kaca.
-    </p>
-
-    <p>
-      Pemain membidik guli lawan untuk
-      mengeluarkannya daripada kawasan permainan.
-      Permainan ini melatih ketepatan,
-      koordinasi tangan dan mata serta strategi.
-    </p>
-
-    <button id="closeInfo" class="blue">
-      SAMBUNG MAIN
-    </button>
-  </div>
-</div>
-
-<div id="result" class="overlay" hidden>
-  <div class="panel">
-
-    <h2>GOOD JOB!</h2>
-
-    <div class="resultBox">
-      <strong>RESULT :</strong>
-      <div id="resultNumber">0 guli</div>
-    </div>
-
-    <button id="restartBtn" class="blue">
-      MAIN SEMULA
-    </button>
-
-    <button id="resultInfoBtn" class="pink">
-      INFO
-    </button>
-
-  </div>
-</div>
-
+<div id="hud"><h1>GULI AR</h1><div id="status">Sedia untuk mengimbas kad</div><div id="stats"><span id="shots">Balingan: 0</span><span id="hits">Guli kena: 0</span><span id="out">Keluar: 0</span></div></div>
+<div id="scan" hidden><div class="frame">IMBAS KAD GULI</div></div>
+<div id="bottom"><p id="hint">Imbas kad untuk mula bermain.</p><button class="secondary" id="restart">RAWAK SEMULA</button> <button class="secondary" id="learn">INFO</button></div>
+<div id="start"><div class="panel"><div class="tag">PERMAINAN TRADISIONAL</div><h2>GULI AR</h2><p>Imbas kad, tarik guli penembak dan lepaskan ke arah guli di dalam bulatan.</p><button id="startBtn">MULA AR</button><p id="error" style="font-size:13px" hidden></p></div></div>
+<div id="info" hidden><div class="panel"><div class="tag">PERMAINAN TRADISIONAL</div><h2>Kenali Guli</h2><p>Guli ialah permainan tradisional yang menggunakan bola kecil, biasanya daripada kaca. Pemain membidik guli lawan dengan guli penembak untuk mengeluarkannya daripada kawasan permainan.</p><p>Permainan ini melatih ketepatan, koordinasi tangan dan mata serta kemahiran mengatur strategi.</p><button id="again">MAIN SEMULA</button><button class="secondary" id="closeInfo">SAMBUNG MAIN</button></div></div>
 <script>
-const $ = id => document.getElementById(id);
-
-const video = $("camera");
-const canvas = $("game");
-const ctx = canvas.getContext("2d");
-
-let W, H;
-let cx, cy, radius, ballRadius;
-
-let balls = [];
-let shooter = null;
-
-let placed = false;
-let moving = false;
-let dragging = false;
-let paused = false;
-let finished = false;
-let infoFromResult = false;
-
-let startX = 0;
-let startY = 0;
-let endX = 0;
-let endY = 0;
-let swipeStartTime = 0;
-let activePointer = null;
-
-let shots = 0;
-let score = 0;
-
-const MAX_SHOTS = 10;
-const TOTAL_GULI = 10;
-
-const colors = [
-  "#EF9AC3",
-  "#ABD9F6",
-  "#F8D77F",
-  "#A8DDB5",
-  "#C9B6F2"
-];
-
-function resize() {
-  const oldX = cx;
-  const oldY = cy;
-  const oldRadius = radius;
-
-  W = window.innerWidth;
-  H = window.innerHeight;
-
-  const dpr = window.devicePixelRatio || 1;
-
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  cx = W / 2;
-  cy = H * 0.43;
-
-  radius = Math.min(W * 0.35, H * 0.19);
-  ballRadius = radius * 0.105;
-
-  if (placed && oldRadius) {
-    const scale = radius / oldRadius;
-
-    [...balls, shooter].filter(Boolean).forEach(b => {
-      b.x = cx + (b.x - oldX) * scale;
-      b.y = cy + (b.y - oldY) * scale;
-      b.vx *= scale;
-      b.vy *= scale;
-      b.r = ballRadius;
-    });
+const $=id=>document.getElementById(id);
+const R=.034, SHOOT={x:-.43,y:0}, CENTER={x:.105,y:0}, RING=.275, N=10;
+const COLORS=['#e9799c','#65c7bf','#87c969','#4f8ee0','#f6b073','#9a73d4','#eb7e63','#eac851'];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+AFRAME.registerComponent('guli-game',{
+ init(){
+  this.scene=this.el.sceneEl; this.balls=[]; this.detected=false; this.drag=false; this.shots=0; this.hitTotal=0; this.outCount=0; this.shotActive=false; this.shotHits=new Set(); this.shotTime=0; this.infoShown=false; this.ray=new THREE.Raycaster();
+  this.root=new THREE.Group(); this.el.object3D.add(this.root);
+  this.board=new THREE.Mesh(new THREE.PlaneGeometry(1.14,.79),new THREE.MeshStandardMaterial({color:0xe5cb95,roughness:.98})); this.board.position.z=-.008; this.root.add(this.board);
+  const sand=new THREE.Mesh(new THREE.CircleGeometry(.30,80),new THREE.MeshStandardMaterial({color:0xf2dda8,roughness:1})); sand.position.set(CENTER.x,CENTER.y,.001); this.root.add(sand);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(RING-.013,RING+.008,80),new THREE.MeshBasicMaterial({color:0x8b563a,side:THREE.DoubleSide})); ring.position.set(CENTER.x,CENTER.y,.004); this.root.add(ring);
+  this.geo=new THREE.SphereGeometry(R,24,16);
+  this.aim=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0xfff4cb,dashSize:.026,gapSize:.014})); this.aim.visible=false; this.root.add(this.aim);
+  this.reset();
+  this.el.addEventListener('targetFound',()=>{this.detected=true;$('scan').hidden=true;$('status').textContent='Kad dikesan';$('hint').textContent='Tarik guli merah ke belakang, kemudian lepaskan.'});
+  this.el.addEventListener('targetLost',()=>{this.detected=false;this.cancelDrag();$('scan').hidden=false;$('status').textContent='Cari semula kad Guli';$('hint').textContent='Pastikan kad berada dalam kamera.'});
+  const bind=()=>{const c=this.scene.canvas;if(!c)return;c.style.touchAction='none';c.addEventListener('pointerdown',e=>this.down(e));c.addEventListener('pointermove',e=>this.move(e));c.addEventListener('pointerup',e=>this.up(e));c.addEventListener('pointercancel',()=>this.cancelDrag());c.addEventListener('lostpointercapture',()=>{if(this.drag)this.cancelDrag()});};
+  if(this.scene.canvas)bind();else this.scene.addEventListener('renderstart',bind,{once:true});
+  $('restart').onclick=()=>this.reset(); $('learn').onclick=()=>{$('info').hidden=false;this.cancelDrag()};
+  $('again').onclick=()=>{$('info').hidden=true;this.reset()};$('closeInfo').onclick=()=>{$('info').hidden=true};
+ },
+ ball(x,y,color,shooter=false){
+  const m=new THREE.Mesh(this.geo,new THREE.MeshStandardMaterial({color,roughness:.21,metalness:.02})); this.root.add(m);
+  const b={m,x,y,vx:0,vy:0,out:false,shooter};this.balls.push(b);this.sync(b);return b;
+ },
+ sync(b){b.m.position.set(b.x,b.y,R+.003)},
+ reset(){
+  this.cancelDrag();for(const b of this.balls){this.root.remove(b.m);b.m.material.dispose()}this.balls=[];
+  this.shots=this.hitTotal=this.outCount=0;this.shotActive=false;this.shotHits=new Set();this.infoShown=false;
+  this.shooter=this.ball(SHOOT.x,SHOOT.y,'#c52e3f',true);
+  for(let i=0;i<N;i++){
+   let x,y,ok=false;
+   for(let t=0;t<500;t++){const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*(RING-R-.02);x=CENTER.x+Math.cos(a)*d;y=CENTER.y+Math.sin(a)*d;if(this.balls.every(b=>Math.hypot(b.x-x,b.y-y)>R*2+.013)){ok=true;break}}
+   if(!ok){for(let k=0;k<24&&!ok;k++){const a=k*Math.PI/12; x=CENTER.x+Math.cos(a)*.19;y=CENTER.y+Math.sin(a)*.19;ok=this.balls.every(b=>Math.hypot(b.x-x,b.y-y)>R*2+.005)}}
+   if(ok)this.ball(x,y,COLORS[Math.floor(Math.random()*COLORS.length)]);
   }
-}
-
-window.addEventListener("resize", resize);
-resize();
-
-$("startBtn").onclick = async () => {
-  $("startBtn").disabled = true;
-
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Kamera tidak disokong.");
-    }
-
-    const stream =
-      await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" }
-        },
-        audio: false
-      });
-
-    video.srcObject = stream;
-    await video.play();
-
-    $("start").hidden = true;
-    $("hud").hidden = false;
-    $("bottom").hidden = false;
-
-  } catch (error) {
-    $("cameraError").textContent =
-      "Kamera tidak dapat dibuka. Benarkan akses kamera dan buka melalui GitHub Pages HTTPS.";
-
-  } finally {
-    $("startBtn").disabled = false;
+  this.updateHud();$('hint').textContent=this.detected?'Susunan guli baharu! Tarik guli merah dan lepaskan.':'Imbas kad untuk mula bermain.';
+ },
+ updateHud(){$('shots').textContent='Balingan: '+this.shots;$('hits').textContent='Guli kena: '+this.hitTotal;$('out').textContent='Keluar: '+this.outCount},
+ point(e){
+  const rect=this.scene.canvas.getBoundingClientRect(),camera=this.scene.camera;if(!camera||!rect.width)return null;
+  this.ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
+  this.root.updateWorldMatrix(true,false);
+  const inv=new THREE.Matrix4().copy(this.root.matrixWorld).invert();const ray=this.ray.ray.clone().applyMatrix4(inv);
+  return ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-R),new THREE.Vector3());
+ },
+ down(e){
+  if(!this.detected||this.shotActive||!$('info').hidden||this.drag)return;const p=this.point(e);if(!p||Math.hypot(p.x-this.shooter.x,p.y-this.shooter.y)>.13)return;
+  e.preventDefault();this.drag=true;this.pointer=e.pointerId;this.dragStart=p;this.shooterOrigin={x:this.shooter.x,y:this.shooter.y};try{this.scene.canvas.setPointerCapture(e.pointerId)}catch{}
+ },
+ move(e){
+  if(!this.drag||e.pointerId!==this.pointer)return;const p=this.point(e);if(!p)return;e.preventDefault();
+  let dx=p.x-this.dragStart.x,dy=p.y-this.dragStart.y;const l=Math.hypot(dx,dy),s=l>.23?.23/l:1;
+  this.shooter.x=this.shooterOrigin.x+dx*s;this.shooter.y=this.shooterOrigin.y+dy*s;this.sync(this.shooter);
+  const ex=this.shooterOrigin.x-this.shooter.x,ey=this.shooterOrigin.y-this.shooter.y;
+  this.aim.geometry.setFromPoints([new THREE.Vector3(this.shooter.x,this.shooter.y,.05),new THREE.Vector3(this.shooterOrigin.x+ex*3,this.shooterOrigin.y+ey*3,.05)]);this.aim.computeLineDistances();this.aim.visible=l>.012;
+ },
+ up(e){
+  if(!this.drag||e.pointerId!==this.pointer)return;e.preventDefault();this.move(e);
+  const dx=this.shooterOrigin.x-this.shooter.x,dy=this.shooterOrigin.y-this.shooter.y,p=Math.hypot(dx,dy);if(p<.017){this.cancelDrag();return}
+  this.drag=false;this.aim.visible=false;this.shooter.x=this.shooterOrigin.x;this.shooter.y=this.shooterOrigin.y;this.sync(this.shooter);
+  const angle=Math.atan2(dy,dx)+(Math.random()-.5)*.25,speed=clamp(p*7,.18,1.55)*(.92+Math.random()*.16);
+  this.shooter.vx=Math.cos(angle)*speed;this.shooter.vy=Math.sin(angle)*speed;this.shots++;this.shotActive=true;this.shotTime=0;this.shotHits=new Set();this.updateHud();$('hint').textContent='Guli sedang bergolek…';
+ },
+ cancelDrag(){if(this.drag&&this.shooter){this.shooter.x=this.shooterOrigin.x;this.shooter.y=this.shooterOrigin.y;this.sync(this.shooter)}this.drag=false;if(this.aim)this.aim.visible=false},
+ step(dt){
+  for(const b of this.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;const damping=Math.exp(-1.3*dt);b.vx*=damping;b.vy*=damping;if(Math.hypot(b.vx,b.vy)<.025)b.vx=b.vy=0;
+   for(const [pos,vel,lim] of [['x','vx',.55],['y','vy',.38]]){if(Math.abs(b[pos])>lim-R){b[pos]=Math.sign(b[pos])*(lim-R);b[vel]*=-.32}}
   }
-};
-
-function makeBall(x, y, color) {
-  return {
-    x,
-    y,
-    vx: 0,
-    vy: 0,
-    r: ballRadius,
-    color,
-    out: false
-  };
-}
-
-function resetShooter() {
-  shooter = makeBall(
-    cx,
-    cy + radius + ballRadius * 3.5,
-    "#EF5350"
-  );
-}
-
-function setupGame() {
-  balls = [];
-
-  shots = 0;
-  score = 0;
-
-  moving = false;
-  dragging = false;
-  paused = false;
-  finished = false;
-  activePointer = null;
-
-  for (let i = 0; i < TOTAL_GULI; i++) {
-    let x, y, valid;
-
-    do {
-      const angle = Math.random() * Math.PI * 2;
-      const distance =
-        Math.sqrt(Math.random()) *
-        (radius - ballRadius * 2);
-
-      x = cx + Math.cos(angle) * distance;
-      y = cy + Math.sin(angle) * distance;
-
-      valid = balls.every(b =>
-        Math.hypot(x - b.x, y - b.y) >
-        ballRadius * 2.2
-      );
-
-    } while (!valid);
-
-    balls.push(
-      makeBall(x, y, colors[i % colors.length])
-    );
+  for(let i=0;i<this.balls.length;i++)for(let j=i+1;j<this.balls.length;j++){
+   const a=this.balls[i],b=this.balls[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R)continue;if(d<1e-7){dx=1;dy=0;d=1e-7}const nx=dx/d,ny=dy/d,over=(2*R-d)/2;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;
+   const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-rel*.91;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(Math.abs(rel)>.035){if(a.shooter||b.shooter){this.shotHits.add(a.shooter?b:a)}else if(this.shotHits.has(a)||this.shotHits.has(b)){this.shotHits.add(a);this.shotHits.add(b)}}}
   }
-
-  resetShooter();
-  updateScore();
-
-  $("result").hidden = true;
-  $("info").hidden = true;
-
-  $("hint").textContent =
-    "Tolak guli merah ke hadapan!";
-}
-
-$("placeBtn").onclick = () => {
-  placed = true;
-
-  setupGame();
-
-  $("placeBtn").hidden = true;
-  $("randomBtn").hidden = false;
-  $("infoBtn").hidden = false;
-  $("finishBtn").hidden = false;
-};
-
-$("randomBtn").onclick = setupGame;
-
-function updateScore() {
-  $("shots").textContent = shots;
-  $("score").textContent = score;
-}
-
-function drawBall(b) {
-  const gradient = ctx.createRadialGradient(
-    b.x - b.r * 0.35,
-    b.y - b.r * 0.4,
-    b.r * 0.08,
-    b.x,
-    b.y,
-    b.r
-  );
-
-  gradient.addColorStop(0, "#FFFFFF");
-  gradient.addColorStop(0.35, b.color);
-  gradient.addColorStop(1, b.color);
-
-  ctx.beginPath();
-  ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-  ctx.fillStyle = gradient;
-  ctx.fill();
-
-  ctx.strokeStyle = "#FFFFFF99";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-}
-
-function draw() {
-  ctx.clearRect(0, 0, W, H);
-
-  if (!placed) return;
-
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = "#FFF0AF44";
-  ctx.fill();
-
-  ctx.setLineDash([8, 6]);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#FFF0AF";
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  balls.forEach(drawBall);
-
-  if (shooter) drawBall(shooter);
-
-  if (dragging && shooter) {
-    const dx = endX - startX;
-    const dy = endY - startY;
-
-    ctx.beginPath();
-    ctx.moveTo(shooter.x, shooter.y);
-    ctx.lineTo(
-      shooter.x + dx * 2,
-      shooter.y + dy * 2
-    );
-
-    ctx.strokeStyle = dy < 0 ? "#FFFFFF" : "#EF5350";
-    ctx.lineWidth = 4;
-    ctx.setLineDash([7, 7]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+  for(const b of this.balls){if(!b.shooter&&!b.out&&Math.hypot(b.x-CENTER.x,b.y-CENTER.y)>RING+R*.5){b.out=true;this.outCount++;this.updateHud()}this.sync(b)}
+ },
+ tick(t,delta){
+  if(!this.detected||!this.shotActive||!$('info').hidden)return;const dt=Math.min(delta/1000,.05);if(!Number.isFinite(dt))return;this.shotTime+=dt;for(let i=0;i<5;i++)this.step(dt/5);
+  if(this.shotTime>5||this.balls.every(b=>Math.hypot(b.vx,b.vy)<.025)){
+   this.shotActive=false;this.hitTotal+=this.shotHits.size;for(const b of this.balls)b.vx=b.vy=0;
+   this.shooter.x=SHOOT.x;this.shooter.y=SHOOT.y;this.sync(this.shooter);this.updateHud();
+   $('hint').textContent=this.shotHits.size?'Kena '+this.shotHits.size+' guli! Cuba lagi.':'Tersasar! Cuba sasarkan guli lain.';
+   if(this.outCount>0&&!this.infoShown){this.infoShown=true;$('info').hidden=false}
   }
-}
-
-canvas.addEventListener("pointerdown", e => {
-  if (!placed || moving || paused || finished ||
-      dragging || !shooter) return;
-
-  const distance = Math.hypot(
-    e.clientX - shooter.x,
-    e.clientY - shooter.y
-  );
-
-  if (distance > shooter.r * 3) return;
-
-  dragging = true;
-  activePointer = e.pointerId;
-
-  startX = endX = e.clientX;
-  startY = endY = e.clientY;
-
-  swipeStartTime = performance.now();
-
-  canvas.setPointerCapture(e.pointerId);
+ }
 });
-
-canvas.addEventListener("pointermove", e => {
-  if (!dragging || e.pointerId !== activePointer) return;
-
-  endX = e.clientX;
-  endY = e.clientY;
+window.addEventListener('DOMContentLoaded',()=>{
+ const scene=document.querySelector('a-scene');
+ const fail=msg=>{$('start').hidden=false;$('error').hidden=false;$('error').textContent=msg;$('startBtn').disabled=false;$('scan').hidden=true};
+ if(!scene)return;
+ scene.addEventListener('arReady',()=>{$('start').hidden=true;$('scan').hidden=false;$('status').textContent='Kamera aktif — imbas kad Guli'});
+ scene.addEventListener('arError',()=>fail('AR tidak dapat dimulakan. Semak akses kamera dan fail targets.mind.'));
+ $('startBtn').onclick=async()=>{
+  $('startBtn').disabled=true;$('error').hidden=true;
+  try{
+   if(!window.isSecureContext)throw Error('Buka laman ini melalui HTTPS (GitHub Pages), bukan fail tempatan.');
+   const r=await fetch('./targets.mind',{method:'GET',cache:'no-store'});if(!r.ok)throw Error('Fail targets.mind belum dimasukkan ke dalam folder yang sama.');
+   if(!scene.hasLoaded)await new Promise(resolve=>scene.addEventListener('loaded',resolve,{once:true}));
+   await scene.systems['mindar-image-system'].start();
+  }catch(e){fail(e.message||'Tidak dapat memulakan kamera.')}
+ };
 });
-
-canvas.addEventListener("pointerup", e => {
-  if (!dragging || e.pointerId !== activePointer) return;
-
-  dragging = false;
-  activePointer = null;
-
-  endX = e.clientX;
-  endY = e.clientY;
-
-  const dx = endX - startX;
-  const dy = endY - startY;
-
-  const distance = Math.hypot(dx, dy);
-
-  if (distance < 15 || dy >= -5) {
-    $("hint").textContent =
-      "Swipe guli merah ke hadapan.";
-    return;
-  }
-
-  const duration = Math.max(
-    70,
-    performance.now() - swipeStartTime
-  );
-
-  const power = Math.min(
-    1300,
-    Math.max(350, distance * 1500 / duration)
-  );
-
-  shooter.vx = dx / distance * power;
-  shooter.vy = dy / distance * power;
-
-  shots++;
-  moving = true;
-
-  updateScore();
-
-  $("hint").textContent = "Guli sedang bergerak...";
-});
-
-canvas.addEventListener("pointercancel", () => {
-  dragging = false;
-  activePointer = null;
-});
-
-function collide(a, b) {
-  let dx = b.x - a.x;
-  let dy = b.y - a.y;
-
-  let distance = Math.hypot(dx, dy);
-  const minDistance = a.r + b.r;
-
-  if (distance >= minDistance) return;
-
-  if (distance === 0) {
-    dx = 0.001;
-    dy = 0;
-    distance = 0.001;
-  }
-
-  const nx = dx / distance;
-  const ny = dy / distance;
-
-  const overlap = (minDistance - distance) / 2;
-
-  a.x -= nx * overlap;
-  a.y -= ny * overlap;
-
-  b.x += nx * overlap;
-  b.y += ny * overlap;
-
-  const rvx = b.vx - a.vx;
-  const rvy = b.vy - a.vy;
-
-  const velocity = rvx * nx + rvy * ny;
-
-  if (velocity > 0) return;
-
-  const impulse = -(1 + 0.85) * velocity / 2;
-
-  a.vx -= impulse * nx;
-  a.vy -= impulse * ny;
-
-  b.vx += impulse * nx;
-  b.vy += impulse * ny;
-}
-
-function physics(dt) {
-  if (!placed || !moving || paused || finished) return;
-
-  const all = [shooter, ...balls];
-
-  for (let step = 0; step < 4; step++) {
-    const t = dt / 4;
-
-    all.forEach(b => {
-      b.x += b.vx * t;
-      b.y += b.vy * t;
-
-      const friction = Math.pow(0.965, t * 60);
-
-      b.vx *= friction;
-      b.vy *= friction;
-    });
-
-    for (let i = 0; i < all.length; i++) {
-      for (let j = i + 1; j < all.length; j++) {
-        collide(all[i], all[j]);
-      }
-    }
-  }
-
-  // Hanya guli yang berada sepenuhnya
-  // di luar bulatan dikira.
-  score = 0;
-
-  balls.forEach(b => {
-    const distance = Math.hypot(
-      b.x - cx,
-      b.y - cy
-    );
-
-    b.out = distance >= radius + b.r;
-
-    if (b.out) score++;
-  });
-
-  updateScore();
-
-  const stopped = all.every(b =>
-    Math.hypot(b.vx, b.vy) < 8
-  );
-
-  if (stopped) {
-    all.forEach(b => {
-      b.vx = 0;
-      b.vy = 0;
-    });
-
-    moving = false;
-
-    if (score === TOTAL_GULI ||
-        shots >= MAX_SHOTS) {
-      showResult();
-    } else {
-      resetShooter();
-
-      $("hint").textContent =
-        "Tolak guli merah ke hadapan lagi!";
-    }
-  }
-}
-
-function showResult() {
-  if (moving) return;
-
-  finished = true;
-  paused = true;
-
-  $("resultNumber").textContent =
-    score + " guli";
-
-  $("result").hidden = false;
-}
-
-$("finishBtn").onclick = () => {
-  if (moving) {
-    $("hint").textContent =
-      "Tunggu sehingga semua guli berhenti.";
-    return;
-  }
-
-  showResult();
-};
-
-$("restartBtn").onclick = setupGame;
-
-$("infoBtn").onclick = () => {
-  infoFromResult = false;
-  paused = true;
-  dragging = false;
-  $("info").hidden = false;
-};
-
-$("resultInfoBtn").onclick = () => {
-  infoFromResult = true;
-  $("result").hidden = true;
-  $("info").hidden = false;
-};
-
-$("closeInfo").onclick = () => {
-  $("info").hidden = true;
-
-  if (infoFromResult) {
-    $("result").hidden = false;
-  } else {
-    paused = false;
-  }
-};
-
-let lastTime = performance.now();
-
-function loop(now) {
-  const dt = Math.min(
-    (now - lastTime) / 1000,
-    0.033
-  );
-
-  lastTime = now;
-
-  physics(dt);
-  draw();
-
-  requestAnimationFrame(loop);
-}
-
-requestAnimationFrame(loop);
 </script>
-
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded>
+ <a-entity light="type: ambient; intensity: 1.3"></a-entity>
+ <a-entity light="type: directional; intensity: 2.1" position="-1 2 3"></a-entity>
+ <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+ <a-entity mindar-image-target="targetIndex: 0" guli-game></a-entity>
+</a-scene>
 </body>
 </html>
