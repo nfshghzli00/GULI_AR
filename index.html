@@ -15,13 +15,36 @@ button{font:inherit;font-weight:750;cursor:pointer;border:0;border-radius:12px;p
 #info,#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:#0d201ad9;backdrop-filter:blur(6px)} [hidden]{display:none!important}
 .panel{width:min(100%,390px);border-radius:22px;background:#f3e6bc;color:#293b28;padding:26px;box-shadow:0 12px 55px #0005}.panel h2{font-size:34px;line-height:1.05;margin:5px 0 15px}.panel p{line-height:1.5}.panel .tag{font-size:11px;font-weight:800;letter-spacing:.14em}.panel button{width:100%;background:#294b35;color:white;margin-top:9px}.panel button.secondary{background:transparent;color:#294b35;border:1px solid #294b35}
 #scan{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}.frame{width:70%;max-width:380px;aspect-ratio:1.25;border:2px dashed #f9dc85b8;border-radius:22px;display:grid;place-items:center;color:#fff;text-shadow:0 2px 5px #000;font-size:13px;font-weight:700}
+
+/* Pastel main menu only — AR camera and gameplay layers remain unchanged. */
+#start{padding:clamp(18px,5vw,32px);overflow-y:auto;isolation:isolate;backdrop-filter:none;
+ background:radial-gradient(ellipse at 9% 6%,#fff1ab 0 20%,transparent 50%),radial-gradient(ellipse at 96% 84%,#bce4fa 0 27%,transparent 59%),#f8cde1}
+#start .panel{position:relative;width:min(100%,410px);padding:30px 26px 28px;text-align:center;overflow:hidden;border-radius:34px;
+ background:#fffdf6;border:3px solid #fff;box-shadow:0 14px 0 #ce98b43d,0 24px 58px #805d8033;color:#374665}
+#start .tag{display:block;color:#56658a;font-size:11px;font-weight:850;letter-spacing:.15em;margin:4px 0 12px}
+#start h2{font-size:clamp(52px,13vw,76px);font-weight:1000;line-height:.92;letter-spacing:-.065em;margin:0 0 16px;color:#46577b;text-shadow:0 4px #f9d4e6}
+#start h2 span{color:#c0578d;text-shadow:0 4px #fde9a8}
+#start .intro{max-width:290px;margin:0 auto 22px;line-height:1.55;font-size:15px;color:#525d76}
+#start .marble-stage{position:relative;width:min(100%,252px);height:145px;margin:0 auto 18px;border-radius:50%;background:#fff0b1;border:2px dashed #e2bd69;transform:rotate(-5deg);box-shadow:inset 0 0 0 7px #fff8d5}
+#start .marble{position:absolute;width:62px;height:62px;border-radius:50%;box-shadow:inset -6px -8px 13px #533c6330,0 8px 11px #765b6f32;transform:rotate(5deg);background:radial-gradient(circle at 27% 21%,#ffffffee 0 5%,#ffffff76 8%,transparent 24%),linear-gradient(140deg,var(--light),var(--base) 60%,var(--dark));border:1px solid #ffffff8c}
+#start .marble::after{content:'';position:absolute;inset:9px 12px;border-radius:50%;border-left:7px solid #ffffff60;transform:rotate(45deg)}
+#start .marble.one{--light:#ffe5f0;--base:#ef9ac3;--dark:#d265a5;left:27px;top:42px;width:66px;height:66px}
+#start .marble.two{--light:#e5f8ff;--base:#abd9f6;--dark:#729ecf;left:106px;top:18px;width:58px;height:58px}
+#start .marble.three{--light:#fff8d6;--base:#f8d77f;--dark:#eab95c;right:24px;bottom:16px;width:53px;height:53px}
+#start #startBtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;gap:10px;padding:14px 20px;margin:0;border:2px solid #88b4d8;border-radius:18px;background:#c0e5ff;color:#33486c;box-shadow:0 5px 0 #8dbbdf;font-weight:900;letter-spacing:.075em;font-size:16px;transition:transform .15s,box-shadow .15s}
+#start #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #8dbbdf}
+#start #startBtn:focus-visible{outline:3px solid #db86b7;outline-offset:4px}
+#start #startBtn:disabled{opacity:.75;cursor:wait}
+#start #error{color:#8b305b;background:#fce2ed;padding:11px;border-radius:12px;margin:18px 0 0;text-align:left}
+@media(max-height:600px){#start .panel{padding:18px 22px 22px}#start .marble-stage{height:112px;width:230px;margin-bottom:8px}#start .marble.one{top:25px}#start .tag{margin-bottom:7px}#start h2{font-size:50px;margin-bottom:9px}#start .intro{margin-bottom:12px}}
+
 </style>
 </head>
 <body>
 <div id="hud"><h1>GULI AR</h1><div id="status">Sedia untuk mengimbas kad</div><div id="stats"><span id="shots">Balingan: 0</span><span id="hits">Guli kena: 0</span><span id="out">Keluar: 0</span></div></div>
 <div id="scan" hidden><div class="frame">IMBAS KAD GULI</div></div>
-<div id="bottom"><p id="hint">Imbas kad untuk mula bermain.</p><button class="secondary" id="restart">RANDOM</button> <button class="secondary" id="learn">INFO</button></div>
-<div id="start"><div class="panel"><div class="tag">PERMAINAN TRADISIONAL</div><h2>GULI AR</h2><p>Imbas kad, tarik guli penembak dan lepaskan ke arah guli di dalam bulatan.</p><button id="startBtn">MULA AR</button><p id="error" style="font-size:13px" hidden></p></div></div>
+<div id="bottom"><p id="hint">Imbas kad untuk mula bermain.</p><button class="secondary" id="restart">RAWAK SEMULA</button> <button class="secondary" id="learn">INFO</button></div>
+<div id="start"><div class="panel"><div class="tag">PERMAINAN TRADISIONAL</div><h2>GULI <span>AR</span></h2><div class="marble-stage" aria-hidden="true"><span class="marble one"></span><span class="marble two"></span><span class="marble three"></span></div><p class="intro">Imbas kad, tarik guli penembak dan lepaskan ke arah guli di dalam bulatan.</p><button id="startBtn">MULA AR</button><p id="error" style="font-size:13px" hidden></p></div></div>
 <div id="info" hidden><div class="panel"><div class="tag">PERMAINAN TRADISIONAL</div><h2>Kenali Guli</h2><p>Guli ialah permainan tradisional yang menggunakan bola kecil, biasanya daripada kaca. Pemain membidik guli lawan dengan guli penembak untuk mengeluarkannya daripada kawasan permainan.</p><p>Permainan ini melatih ketepatan, koordinasi tangan dan mata serta kemahiran mengatur strategi.</p><button id="again">MAIN SEMULA</button><button class="secondary" id="closeInfo">SAMBUNG MAIN</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
